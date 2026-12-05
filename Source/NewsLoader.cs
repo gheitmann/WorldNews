@@ -1,0 +1,234 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace WorldNews
+{
+    internal sealed class NewsFeed
+    {
+        internal string Name { get; set; }
+        internal string Url { get; set; }
+
+        internal NewsFeed(string name, string url)
+        {
+            Name = name;
+            Url = url;
+        }
+    }
+
+    internal sealed class NewsItem
+    {
+        internal string Title { get; set; }
+        internal string Link { get; set; }
+        internal string Description { get; set; }
+        internal string ImageUrl { get; set; }
+        internal string FeedName { get; set; }
+        internal DateTime Published { get; set; }
+    }
+
+    internal sealed class NewsLoader : IDisposable
+    {
+        private readonly WebClient client;
+
+        internal NewsLoader()
+        {
+            client = new WebClient();
+            client.Headers.Add("user-agent", "WorldNews-MediaPortal/1.0 (+https://github.com/gheitmann/WorldNews)");
+        }
+
+        internal List<NewsItem> Load(List<NewsFeed> feeds, int maxItems, out List<string> errors)
+        {
+            List<NewsItem> items = new List<NewsItem>();
+            errors = new List<string>();
+
+            foreach (NewsFeed feed in feeds)
+            {
+                try
+                {
+                    string xml = client.DownloadString(feed.Url);
+                    XDocument document = XDocument.Parse(xml);
+                    List<NewsItem> parsed = ParseDocument(document, feed);
+                    items.AddRange(parsed);
+                }
+                catch (Exception error)
+                {
+                    errors.Add(feed.Name + ": " + error.Message);
+                }
+            }
+
+            items.Sort(delegate(NewsItem left, NewsItem right)
+            {
+                return right.Published.CompareTo(left.Published);
+            });
+
+            if (items.Count > maxItems)
+            {
+                items.RemoveRange(maxItems, items.Count - maxItems);
+            }
+            return items;
+        }
+
+        private static List<NewsItem> ParseDocument(XDocument document, NewsFeed feed)
+        {
+            List<NewsItem> result = new List<NewsItem>();
+            IEnumerable<XElement> entries = document.Descendants()
+                .Where(element => element.Name.LocalName == "item" || element.Name.LocalName == "entry");
+
+            foreach (XElement entry in entries)
+            {
+                string title = Value(entry, "title");
+                if (string.IsNullOrEmpty(title))
+                {
+                    continue;
+                }
+
+                string link = Value(entry, "link");
+                if (string.IsNullOrEmpty(link))
+                {
+                    XElement linkElement = entry.Elements()
+                        .FirstOrDefault(element => element.Name.LocalName == "link" &&
+                                                  element.Attribute("href") != null);
+                    if (linkElement != null)
+                    {
+                        link = (string)linkElement.Attribute("href");
+                    }
+                }
+
+                string description = Value(entry, "description");
+                if (string.IsNullOrEmpty(description))
+                {
+                    description = Value(entry, "summary");
+                }
+                if (string.IsNullOrEmpty(description))
+                {
+                    description = Value(entry, "content");
+                }
+
+                string image = FindImage(entry, description);
+                string publishedText = Value(entry, "pubDate");
+                if (string.IsNullOrEmpty(publishedText))
+                {
+                    publishedText = Value(entry, "published");
+                }
+                if (string.IsNullOrEmpty(publishedText))
+                {
+                    publishedText = Value(entry, "updated");
+                }
+                if (string.IsNullOrEmpty(publishedText))
+                {
+                    publishedText = Value(entry, "date");
+                }
+
+                DateTime published;
+                if (!DateTime.TryParse(publishedText, out published))
+                {
+                    published = DateTime.MinValue;
+                }
+
+                result.Add(new NewsItem
+                {
+                    Title = CleanText(title),
+                    Link = WebUtility.HtmlDecode(link ?? string.Empty).Trim(),
+                    Description = CleanText(description),
+                    ImageUrl = image,
+                    FeedName = feed.Name,
+                    Published = published
+                });
+            }
+            return result;
+        }
+
+        private static string FindImage(XElement entry, string description)
+        {
+            foreach (XElement element in entry.Descendants())
+            {
+                if (element.Name.LocalName == "content" || element.Name.LocalName == "thumbnail")
+                {
+                    XAttribute url = element.Attribute("url");
+                    if (url != null && !string.IsNullOrEmpty(url.Value))
+                    {
+                        return url.Value;
+                    }
+                }
+                if (element.Name.LocalName == "enclosure")
+                {
+                    XAttribute url = element.Attribute("url");
+                    XAttribute type = element.Attribute("type");
+                    if (url != null && (type == null || type.Value.StartsWith("image", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return url.Value;
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(description))
+            {
+                Match image = Regex.Match(description, "<img[^>]+src=[\"']([^\"']+)[\"']",
+                    RegexOptions.IgnoreCase);
+                if (image.Success)
+                {
+                    return WebUtility.HtmlDecode(image.Groups[1].Value);
+                }
+            }
+            return string.Empty;
+        }
+
+        private static string Value(XElement parent, string localName)
+        {
+            XElement element = parent.Elements().FirstOrDefault(child => child.Name.LocalName == localName);
+            return element == null ? string.Empty : element.Value;
+        }
+
+        internal string DownloadImage(string url)
+        {
+            if (string.IsNullOrEmpty(url))
+            {
+                return string.Empty;
+            }
+
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "WorldNews");
+            if (!System.IO.Directory.Exists(folder))
+            {
+                System.IO.Directory.CreateDirectory(folder);
+            }
+            string extension = System.IO.Path.GetExtension(new Uri(url).LocalPath);
+            if (string.IsNullOrEmpty(extension) || extension.Length > 5)
+            {
+                extension = ".jpg";
+            }
+            string file = System.IO.Path.Combine(folder, Math.Abs(url.GetHashCode()).ToString() + extension);
+            if (System.IO.File.Exists(file) && new System.IO.FileInfo(file).Length > 0)
+            {
+                return file;
+            }
+            string temp = file + ".tmp";
+            client.DownloadFile(url, temp);
+            if (System.IO.File.Exists(file))
+            {
+                System.IO.File.Delete(file);
+            }
+            System.IO.File.Move(temp, file);
+            return file;
+        }
+
+        private static string CleanText(string html)
+        {
+            if (string.IsNullOrEmpty(html))
+            {
+                return string.Empty;
+            }
+            string text = Regex.Replace(html, "<[^>]+>", " ");
+            text = WebUtility.HtmlDecode(text);
+            text = Regex.Replace(text, @"\s+", " ").Trim();
+            return text;
+        }
+
+        public void Dispose()
+        {
+            client.Dispose();
+        }
+    }
+}
