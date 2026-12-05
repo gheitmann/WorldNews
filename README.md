@@ -16,6 +16,9 @@ and an optional feed image.
 
 ## Install
 
+The release page provides an MPE1 (recommended) and a ZIP for manual installation.
+
+
 1. Close MediaPortal.
 2. Copy `Plugins\Windows\WorldNews.dll` to
    `<MediaPortal>\plugins\windows\WorldNews.dll`.
