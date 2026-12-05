@@ -12,7 +12,7 @@ and an optional feed image.
 - Combined headline list, sorted by publication date
 - Detail pane with description, source URL and optional image
 - Settings in `MediaPortal.xml` under the `WorldNews` section
-- Backdrop skin included
+- Backdrop and DefaultWideHD skins included
 
 ## Install
 
