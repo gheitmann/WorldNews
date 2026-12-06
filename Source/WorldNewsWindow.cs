@@ -133,6 +133,30 @@ namespace WorldNews
 
             selectedIndex = index;
             NewsItem item = items[index];
+            GUIPropertyManager.SetProperty("#WorldNews.NewsTitle", item.Title);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsText", item.Description);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsFrom", item.FeedName);
+            string dateText = item.Published == DateTime.MinValue ? string.Empty : item.Published.ToString("dd.MM.yyyy");
+            string timeText = item.Published == DateTime.MinValue ? string.Empty : item.Published.ToString("HH:mm");
+            GUIPropertyManager.SetProperty("#WorldNews.NewsDate", dateText);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsTime", timeText);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsDescription", item.Description);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsImage", item.ImageUrl);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsLink", item.Link);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsItemText", item.Title);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsItemDate", dateText);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsItemTime", timeText);
+            GUIPropertyManager.SetProperty("#WorldNews.NewsItemImage", item.ImageUrl);
+            string ago = string.Empty;
+            if (item.Published != DateTime.MinValue)
+            {
+                TimeSpan age = DateTime.Now - item.Published;
+                if (age.TotalMinutes < 60) ago = (int)age.TotalMinutes + " min";
+                else if (age.TotalHours < 24) ago = (int)age.TotalHours + " h";
+                else ago = (int)age.TotalDays + " d";
+            }
+            GUIPropertyManager.SetProperty("#WorldNews.NewsItemAgo", ago);
+            GUIPropertyManager.SetProperty("#WorldNews.Count", items.Count.ToString());
             titleLabel.Label = item.Title;
             StringBuilder text = new StringBuilder();
             text.AppendLine(item.Description);
