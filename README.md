@@ -1,41 +1,93 @@
-# World News for MediaPortal 1.39
+# WorldNews for MediaPortal 1.39
 
-A clean-room AnyCPU news reader for MediaPortal 1. It reads RSS 2.0, RDF and
-Atom feeds, supports OPML import and shows headline, description, source link
-and an optional feed image.
+A clean-room AnyCPU RSS, RDF and Atom news reader for MediaPortal 1. It
+supports multiple feeds, merged or per-feed views, images, OPML import/export
+and keeps the original `#WorldNews.*` properties, so existing WorldNews skins
+keep working.
 
 ## Features
 
-- Multiple RSS/RDF/Atom feeds
-- OPML import
-- Configurable headline limit
-- Combined headline list, sorted by publication date
-- Detail pane with description, source URL and optional image
-- Settings in `MediaPortal.xml` under the `WorldNews` section
-- DefaultWideHD, Backdrop, Titan, Apollo and PureVisionHD skins included; a generic fallback covers all other installed skins (see `SKINNING.md`)
+- **RSS 2.0, RSS 1.0/RDF and Atom** feeds.
+- **Multiple feeds** with a feed selection menu.
+- **Merge feeds** on/off; per-feed mode shows one source at a time.
+- **Feed metadata:** title, description, image and last update.
+- **News list** with title, source and date/time.
+- **Item view** with title, description, image, link, date/time and age.
+- **Images** on/off via `INFO`.
+- **OPML import and export.**
+- **View modes:** List, Compact, Images (published as a property for skins).
+- **Auto-refresh** interval.
+- **Window ID 7979**, so existing WorldNews skins keep working.
+- **Settings** (`MENU`) for feeds, merge, images, refresh and view.
+
+## Not included
+
+- Feedly/Reader cloud synchronisation requires OAuth credentials and a
+  provider-specific API; it is not part of this rebuild.
+- The generic RSS/RDF/Atom support covers standard feeds and OPML.
 
 ## Install
 
-The release page provides an MPE1 (recommended) and a ZIP for manual installation.
-
+The release page provides an MPE1 (recommended) and a ZIP for manual
+installation.
 
 1. Close MediaPortal.
 2. Copy `Plugins\Windows\WorldNews.dll` to
    `<MediaPortal>\plugins\windows\WorldNews.dll`.
-3. Copy `Skins\Backdrop\WorldNews.xml` to
-   `<MediaPortal>\skin\Backdrop\WorldNews.xml`.
-4. Enable **World News** in the MediaPortal plugins list and open it.
-5. Open the plugin setup to add feeds or import an OPML file.
-
-Default feeds are BBC World and heise online.
+3. Copy the matching `Skins\<skin>\WorldNews.xml` to
+   `<MediaPortal>\skin\<skin>\WorldNews.xml`.
+4. Enable **World News** in the MediaPortal plugins list and open it from the
+   home or plugins menu.
+5. Open `MENU` and add feeds or import an OPML file.
 
 ## Keys
 
-- `OK` on a headline: show it in the detail pane
-- `REC`: reload all feeds
-- `MENU`: feed/settings dialog
+- `LEFT` / `RIGHT`: previous / next feed
 - `INFO`: toggle images
+- `REC`: refresh feeds
+- `MENU` / `CONTEXT MENU`: settings
+- `OK` / `SELECT`: activate the focused action button
 - `BACK`: leave the window
+
+## Properties
+
+Original properties:
+
+```
+#WorldNews.NewsTitle
+#WorldNews.NewsDescription
+#WorldNews.NewsDate
+#WorldNews.NewsTime
+#WorldNews.NewsImage
+#WorldNews.NewsItemText
+#WorldNews.NewsItemDate
+#WorldNews.NewsItemTime
+#WorldNews.NewsItemAgo
+#WorldNews.NewsItemImage
+```
+
+Additional properties provided by this rebuild:
+
+```
+#WorldNews.NewsText
+#WorldNews.NewsFrom
+#WorldNews.NewsLink
+#WorldNews.NewsItemDescription
+#WorldNews.NewsItemLink
+#WorldNews.NewsItemNumber
+#WorldNews.NewsItemCount
+#WorldNews.Count
+#WorldNews.FeedCount
+#WorldNews.ActiveFeed
+#WorldNews.MergeNews
+#WorldNews.ViewMode
+#WorldNews.Status
+#WorldNews.TranslationFeed
+#WorldNews.TranslationMerge
+#WorldNews.TranslationView
+#WorldNews.TranslationRefresh
+#WorldNews.FooterText
+```
 
 ## Build
 
@@ -47,9 +99,9 @@ Requires Windows, .NET Framework 4.x and MediaPortal 1.39.
 
 ## Scope
 
-This is a functional news reader, not a pixel-identical port of the original
-Micropolis WorldNews. Feedly/Google Reader synchronisation and the original
-profile-sharing feature are not included in 1.0.0.
+This is a clean-room implementation. It reads standard RSS/RDF/Atom feeds and
+OPML files. It does not use Micropolis code or binaries and does not implement
+Feedly/Reader cloud sync.
 
 ## Licence
 

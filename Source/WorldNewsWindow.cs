@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
@@ -8,18 +9,16 @@ namespace WorldNews
 {
     public class WorldNewsWindow : GUIWindow, ISetupForm
     {
-        private const int WindowId = 3358;
+        private const int WindowId = 7979;
 
-        [SkinControl(3)] protected GUIListControl newsList = null;
-        [SkinControl(4)] protected GUILabelControl titleLabel = null;
-        [SkinControl(5)] protected GUITextScrollUpControl detailText = null;
-        [SkinControl(6)] protected GUIImage newsImage = null;
-        [SkinControl(7)] protected GUILabelControl statusLabel = null;
+        [SkinControl(50)] protected GUIListControl newsList = null;
 
         private WorldNewsSettings settings;
         private NewsLoader loader;
         private List<NewsItem> items;
         private int selectedIndex;
+        private bool german;
+        private System.Windows.Forms.Timer refreshTimer;
 
         public WorldNewsWindow()
         {
@@ -41,11 +40,27 @@ namespace WorldNews
         {
             base.OnPageLoad();
             settings = WorldNewsSettings.Load();
-            LoadNews();
+            german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
+            SetTranslations();
+            LoadNews(false);
+
+            if (settings.RefreshSeconds > 0)
+            {
+                refreshTimer = new System.Windows.Forms.Timer();
+                refreshTimer.Interval = Math.Max(30000, settings.RefreshSeconds * 1000);
+                refreshTimer.Tick += delegate { LoadNews(true); };
+                refreshTimer.Start();
+            }
         }
 
         protected override void OnPageDestroy(int newWindowId)
         {
+            if (refreshTimer != null)
+            {
+                refreshTimer.Stop();
+                refreshTimer.Dispose();
+                refreshTimer = null;
+            }
             if (loader != null)
             {
                 loader.Dispose();
@@ -54,32 +69,85 @@ namespace WorldNews
             base.OnPageDestroy(newWindowId);
         }
 
-        private void LoadNews()
+        private void LoadNews(bool preserveSelection)
         {
+            string previousLink = null;
+            if (preserveSelection && items != null && selectedIndex >= 0 && selectedIndex < items.Count)
+            {
+                previousLink = items[selectedIndex].Link;
+            }
+
             if (loader != null)
             {
                 loader.Dispose();
             }
             loader = new NewsLoader();
+            items = new List<NewsItem>();
+
+            List<NewsFeed> feeds = new List<NewsFeed>();
+            if (settings.MergeNews || settings.ActiveFeedIndex < 0 || settings.ActiveFeedIndex >= settings.Feeds.Count)
+            {
+                feeds.AddRange(settings.Feeds);
+            }
+            else
+            {
+                feeds.Add(settings.Feeds[settings.ActiveFeedIndex]);
+            }
 
             GUIWaitCursor.Show();
             try
             {
                 List<string> errors;
-                items = loader.Load(settings.Feeds, settings.MaxItems, out errors);
+                items = loader.Load(feeds, settings.MaxItems, out errors);
                 FillList();
-                if (errors.Count > 0 && statusLabel != null)
+                ApplyFeedProperties();
+                Set("Count", items.Count.ToString(CultureInfo.InvariantCulture));
+                Set("FeedCount", settings.Feeds.Count.ToString(CultureInfo.InvariantCulture));
+                Set("MergeNews", settings.MergeNews ? "true" : "false");
+                Set("ViewMode", settings.ViewMode);
+                Set("ActiveFeed", settings.ActiveFeedIndex < 0 || settings.ActiveFeedIndex >= settings.Feeds.Count
+                    ? T("Alle Feeds", "All feeds")
+                    : settings.Feeds[settings.ActiveFeedIndex].Name);
+                if (errors.Count > 0)
                 {
-                    statusLabel.Label = errors.Count + " feed error(s): " + errors[0];
+                    Set("Status", errors.Count + T(" Feed-Fehler: ", " feed error(s): ") + errors[0]);
                 }
-                else if (statusLabel != null)
+                else
                 {
-                    statusLabel.Label = items.Count + " headlines from " + settings.Feeds.Count + " feeds";
+                    string feedWord = feeds.Count == 1 ? T(" Feed", " feed") : T(" Feeds", " feeds");
+                    Set("Status", items.Count + T(" Schlagzeilen aus ", " headlines from ") + feeds.Count + feedWord);
+                }
+
+                if (items.Count > 0)
+                {
+                    int index = 0;
+                    if (previousLink != null)
+                    {
+                        for (int i = 0; i < items.Count; i++)
+                        {
+                            if (items[i].Link == previousLink)
+                            {
+                                index = i;
+                                break;
+                            }
+                        }
+                    }
+                    selectedIndex = index;
+                    if (newsList != null)
+                    {
+                        newsList.SelectedListItemIndex = index;
+                    }
+                    DisplayItem(index);
+                }
+                else
+                {
+                    ClearItemProperties();
                 }
             }
             catch (Exception error)
             {
-                ShowMessage("World News", "Could not load the feeds:\n" + error.Message);
+                Set("Status", T("Feeds konnten nicht geladen werden: ", "Could not load feeds: ") + error.Message);
+                ClearItemProperties();
             }
             finally
             {
@@ -93,7 +161,6 @@ namespace WorldNews
             {
                 return;
             }
-
             newsList.Clear();
             for (int i = 0; i < items.Count; i++)
             {
@@ -106,13 +173,6 @@ namespace WorldNews
                     : item.Published.ToString("dd.MM. HH:mm");
                 listItem.OnItemSelected += OnItemSelected;
                 newsList.Add(listItem);
-            }
-
-            if (items.Count > 0)
-            {
-                newsList.SelectedListItemIndex = 0;
-                selectedIndex = 0;
-                DisplayItem(0);
             }
         }
 
@@ -130,23 +190,10 @@ namespace WorldNews
             {
                 return;
             }
-
             selectedIndex = index;
             NewsItem item = items[index];
-            GUIPropertyManager.SetProperty("#WorldNews.NewsTitle", item.Title);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsText", item.Description);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsFrom", item.FeedName);
             string dateText = item.Published == DateTime.MinValue ? string.Empty : item.Published.ToString("dd.MM.yyyy");
             string timeText = item.Published == DateTime.MinValue ? string.Empty : item.Published.ToString("HH:mm");
-            GUIPropertyManager.SetProperty("#WorldNews.NewsDate", dateText);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsTime", timeText);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsDescription", item.Description);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsImage", item.ImageUrl);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsLink", item.Link);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsItemText", item.Title);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsItemDate", dateText);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsItemTime", timeText);
-            GUIPropertyManager.SetProperty("#WorldNews.NewsItemImage", item.ImageUrl);
             string ago = string.Empty;
             if (item.Published != DateTime.MinValue)
             {
@@ -155,45 +202,202 @@ namespace WorldNews
                 else if (age.TotalHours < 24) ago = (int)age.TotalHours + " h";
                 else ago = (int)age.TotalDays + " d";
             }
-            GUIPropertyManager.SetProperty("#WorldNews.NewsItemAgo", ago);
-            GUIPropertyManager.SetProperty("#WorldNews.Count", items.Count.ToString());
-            titleLabel.Label = item.Title;
-            StringBuilder text = new StringBuilder();
-            text.AppendLine(item.Description);
-            if (!string.IsNullOrEmpty(item.Link))
-            {
-                text.AppendLine();
-                text.AppendLine("Source: " + item.Link);
-            }
-            text.AppendLine();
-            text.AppendLine("REC: reload feeds   MENU: settings   INFO: images on/off");
-            detailText.Label = text.ToString();
 
-            if (newsImage != null)
+            Set("NewsItemText", item.Title);
+            Set("NewsItemDate", dateText);
+            Set("NewsItemTime", timeText);
+            Set("NewsItemAgo", ago);
+            Set("NewsItemLink", item.Link);
+            Set("NewsText", item.Description);
+            Set("NewsFrom", item.FeedName);
+            Set("NewsLink", item.Link);
+            Set("NewsItemDescription", item.Description);
+            Set("NewsItemNumber", (index + 1).ToString(CultureInfo.InvariantCulture));
+            Set("NewsItemCount", items.Count.ToString(CultureInfo.InvariantCulture));
+
+            if (settings.ShowImages && !string.IsNullOrEmpty(item.ImageUrl))
             {
-                if (settings.ShowImages && !string.IsNullOrEmpty(item.ImageUrl))
+                try
+                {
+                    Set("NewsItemImage", loader.DownloadImage(item.ImageUrl));
+                }
+                catch
+                {
+                    Set("NewsItemImage", string.Empty);
+                }
+            }
+            else
+            {
+                Set("NewsItemImage", string.Empty);
+            }
+        }
+
+        private void ApplyFeedProperties()
+        {
+            if (!settings.MergeNews && settings.ActiveFeedIndex >= 0 && settings.ActiveFeedIndex < settings.Feeds.Count)
+            {
+                NewsFeed feed = settings.Feeds[settings.ActiveFeedIndex];
+                Set("NewsTitle", feed.Name);
+                Set("NewsDescription", feed.Description);
+                Set("NewsDate", feed.LastUpdated == DateTime.MinValue ? string.Empty : feed.LastUpdated.ToString("dd.MM.yyyy"));
+                Set("NewsTime", feed.LastUpdated == DateTime.MinValue ? string.Empty : feed.LastUpdated.ToString("HH:mm"));
+                if (settings.ShowImages && !string.IsNullOrEmpty(feed.ImageUrl))
                 {
                     try
                     {
-                        newsImage.SetFileName(loader.DownloadImage(item.ImageUrl));
-                        newsImage.Visible = true;
+                        Set("NewsImage", loader.DownloadImage(feed.ImageUrl));
                     }
                     catch
                     {
-                        newsImage.Visible = false;
+                        Set("NewsImage", string.Empty);
                     }
                 }
                 else
                 {
-                    newsImage.Visible = false;
+                    Set("NewsImage", string.Empty);
                 }
             }
+            else
+            {
+                Set("NewsTitle", T("Weltnachrichten", "World News"));
+                Set("NewsDescription", T("Zusammengeführte Feeds", "Merged feeds"));
+                Set("NewsDate", DateTime.Now.ToString("dd.MM.yyyy"));
+                Set("NewsTime", DateTime.Now.ToString("HH:mm"));
+                Set("NewsImage", string.Empty);
+            }
+        }
+
+        private void ClearItemProperties()
+        {
+            Set("NewsItemText", string.Empty);
+            Set("NewsItemDate", string.Empty);
+            Set("NewsItemTime", string.Empty);
+            Set("NewsItemAgo", string.Empty);
+            Set("NewsItemLink", string.Empty);
+            Set("NewsItemImage", string.Empty);
+            Set("NewsText", string.Empty);
+            Set("NewsFrom", string.Empty);
+            Set("NewsLink", string.Empty);
+            Set("NewsItemDescription", string.Empty);
+            Set("NewsItemNumber", string.Empty);
+            Set("NewsItemCount", "0");
+        }
+
+        private void ShowFeedMenu()
+        {
+            GUIDialogMenu menu = (GUIDialogMenu)GUIWindowManager.GetWindow((int)GUIWindow.Window.WINDOW_DIALOG_MENU);
+            if (menu == null)
+            {
+                return;
+            }
+            menu.Reset();
+            menu.SetHeading(T("Nachrichtenquelle", "News source"));
+            menu.Add(T("Alle Feeds", "All feeds"));
+            foreach (NewsFeed feed in settings.Feeds)
+            {
+                menu.Add(feed.Name);
+            }
+            menu.DoModal(GetID);
+            if (menu.SelectedLabel == 0)
+            {
+                settings.MergeNews = true;
+                settings.ActiveFeedIndex = -1;
+            }
+            else if (menu.SelectedLabel > 0 && menu.SelectedLabel <= settings.Feeds.Count)
+            {
+                settings.MergeNews = false;
+                settings.ActiveFeedIndex = menu.SelectedLabel - 1;
+            }
+            else
+            {
+                return;
+            }
+            settings.Save();
+            LoadNews(false);
+        }
+
+        private void ToggleMerge()
+        {
+            settings.MergeNews = !settings.MergeNews;
+            if (settings.MergeNews)
+            {
+                settings.ActiveFeedIndex = -1;
+            }
+            else if (settings.ActiveFeedIndex < 0 && settings.Feeds.Count > 0)
+            {
+                settings.ActiveFeedIndex = 0;
+            }
+            settings.Save();
+            LoadNews(false);
+        }
+
+        private void CycleView()
+        {
+            if (settings.ViewMode == "List")
+            {
+                settings.ViewMode = "Compact";
+            }
+            else if (settings.ViewMode == "Compact")
+            {
+                settings.ViewMode = "Images";
+            }
+            else
+            {
+                settings.ViewMode = "List";
+            }
+            settings.Save();
+            Set("ViewMode", settings.ViewMode);
+        }
+
+        private void ChangeFeed(int delta)
+        {
+            if (settings.Feeds.Count == 0)
+            {
+                return;
+            }
+            if (settings.MergeNews)
+            {
+                settings.MergeNews = false;
+                settings.ActiveFeedIndex = 0;
+            }
+            else
+            {
+                settings.ActiveFeedIndex += delta;
+                if (settings.ActiveFeedIndex < 0)
+                {
+                    settings.ActiveFeedIndex = settings.Feeds.Count - 1;
+                }
+                else if (settings.ActiveFeedIndex >= settings.Feeds.Count)
+                {
+                    settings.ActiveFeedIndex = 0;
+                }
+            }
+            settings.Save();
+            LoadNews(false);
+        }
+
+        private void SetTranslations()
+        {
+            Set("TranslationFeed", T("Quelle", "Source"));
+            Set("TranslationMerge", T("Feeds zusammenführen", "Merge feeds"));
+            Set("TranslationView", T("Ansicht", "View"));
+            Set("TranslationRefresh", T("Aktualisieren", "Refresh"));
+            Set("FooterText", T("MENU: Einstellungen   INFO: Bilder   REC: Aktualisieren   LINKS/RECHTS: Quelle   BACK: zurück",
+                "MENU: settings   INFO: images   REC: refresh   LEFT/RIGHT: source   BACK: exit"));
+        }
+
+        private void Set(string name, string value)
+        {
+            GUIPropertyManager.SetProperty("#WorldNews." + name, value ?? string.Empty);
+        }
+
+        private string T(string de, string en)
+        {
+            return german ? de : en;
         }
 
         public override void OnAction(MediaPortal.GUI.Library.Action action)
         {
-            base.OnAction(action);
-
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU)
             {
                 GUIWindowManager.ShowPreviousWindow();
@@ -202,7 +406,7 @@ namespace WorldNews
 
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_RECORD)
             {
-                LoadNews();
+                LoadNews(true);
                 return;
             }
 
@@ -210,6 +414,7 @@ namespace WorldNews
             {
                 settings.ShowImages = !settings.ShowImages;
                 settings.Save();
+                ApplyFeedProperties();
                 DisplayItem(selectedIndex);
                 return;
             }
@@ -220,9 +425,45 @@ namespace WorldNews
                 if (ShowSetup())
                 {
                     settings = WorldNewsSettings.Load();
-                    LoadNews();
+                    LoadNews(false);
                 }
+                return;
             }
+
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_LEFT)
+            {
+                ChangeFeed(-1);
+                return;
+            }
+
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_RIGHT)
+            {
+                ChangeFeed(1);
+                return;
+            }
+
+            base.OnAction(action);
+        }
+
+        protected override void OnClicked(int controlId, GUIControl control,
+            MediaPortal.GUI.Library.Action.ActionType actionType)
+        {
+            switch (controlId)
+            {
+                case 2:
+                    ShowFeedMenu();
+                    return;
+                case 3:
+                    ToggleMerge();
+                    return;
+                case 4:
+                    CycleView();
+                    return;
+                case 9:
+                    LoadNews(true);
+                    return;
+            }
+            base.OnClicked(controlId, control, actionType);
         }
 
         private bool ShowSetup()
@@ -256,7 +497,7 @@ namespace WorldNews
 
         public string Description()
         {
-            return "RSS, RDF and Atom news reader with OPML import.";
+            return "RSS, RDF and Atom news reader with feeds, merging, views and OPML import/export.";
         }
 
         public string Author()

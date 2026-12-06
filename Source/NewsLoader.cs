@@ -11,11 +11,17 @@ namespace WorldNews
     {
         internal string Name { get; set; }
         internal string Url { get; set; }
+        internal string Description { get; set; }
+        internal string ImageUrl { get; set; }
+        internal DateTime LastUpdated { get; set; }
 
         internal NewsFeed(string name, string url)
         {
             Name = name;
             Url = url;
+            Description = string.Empty;
+            ImageUrl = string.Empty;
+            LastUpdated = DateTime.MinValue;
         }
     }
 
@@ -50,6 +56,7 @@ namespace WorldNews
                 {
                     string xml = client.DownloadString(feed.Url);
                     XDocument document = XDocument.Parse(xml);
+                    UpdateFeedMetadata(feed, document);
                     List<NewsItem> parsed = ParseDocument(document, feed);
                     items.AddRange(parsed);
                 }
@@ -69,6 +76,70 @@ namespace WorldNews
                 items.RemoveRange(maxItems, items.Count - maxItems);
             }
             return items;
+        }
+
+        private static void UpdateFeedMetadata(NewsFeed feed, XDocument document)
+        {
+            try
+            {
+                XElement channel = document.Descendants()
+                    .FirstOrDefault(element => element.Name.LocalName == "channel");
+                XElement root = channel ?? document.Root;
+                if (root == null)
+                {
+                    return;
+                }
+                string title = Value(root, "title");
+                if (!string.IsNullOrEmpty(title))
+                {
+                    feed.Name = CleanText(title);
+                }
+                string description = Value(root, "description");
+                if (string.IsNullOrEmpty(description))
+                {
+                    description = Value(root, "subtitle");
+                }
+                if (!string.IsNullOrEmpty(description))
+                {
+                    feed.Description = CleanText(description);
+                }
+                string image = string.Empty;
+                XElement imageElement = root.Elements()
+                    .FirstOrDefault(element => element.Name.LocalName == "image");
+                if (imageElement != null)
+                {
+                    image = Value(imageElement, "url");
+                }
+                if (string.IsNullOrEmpty(image))
+                {
+                    image = Value(root, "logo");
+                }
+                if (string.IsNullOrEmpty(image))
+                {
+                    image = Value(root, "icon");
+                }
+                if (!string.IsNullOrEmpty(image))
+                {
+                    feed.ImageUrl = image;
+                }
+                string updated = Value(root, "lastBuildDate");
+                if (string.IsNullOrEmpty(updated))
+                {
+                    updated = Value(root, "updated");
+                }
+                if (string.IsNullOrEmpty(updated))
+                {
+                    updated = Value(root, "pubDate");
+                }
+                DateTime date;
+                if (DateTime.TryParse(updated, out date))
+                {
+                    feed.LastUpdated = date;
+                }
+            }
+            catch
+            {
+            }
         }
 
         private static List<NewsItem> ParseDocument(XDocument document, NewsFeed feed)

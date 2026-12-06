@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$MediaPortalPath = "C:\Program Files\Team MediaPortal\MediaPortal",
     [string]$Output = "dist"
 )
@@ -43,11 +43,13 @@ Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE")
 Copy-Item (Join-Path $source "*.cs") (Join-Path $stage "Source")
 Copy-Item (Join-Path $source "Properties\AssemblyInfo.cs") (Join-Path $stage "Source")
 
-$zip = Join-Path $Output "WorldNews-1.0.3-AnyCPU.zip"
+$version = "2.0.0"
+$zip = Join-Path $Output "WorldNews-$version-AnyCPU.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-"$hash  WorldNews-1.0.3-AnyCPU.zip" | Set-Content "$zip.sha256" -NoNewline
+"$hash  WorldNews-$version-AnyCPU.zip" | Set-Content "$zip.sha256" -NoNewline
 Write-Host "Built $dll"
 Write-Host "Packaged $zip"
 Write-Host "SHA256: $hash"
+

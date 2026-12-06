@@ -12,12 +12,20 @@ namespace WorldNews
         internal List<NewsFeed> Feeds { get; set; }
         internal int MaxItems { get; set; }
         internal bool ShowImages { get; set; }
+        internal bool MergeNews { get; set; }
+        internal int ActiveFeedIndex { get; set; }
+        internal int RefreshSeconds { get; set; }
+        internal string ViewMode { get; set; }
 
         internal WorldNewsSettings()
         {
             Feeds = new List<NewsFeed>();
             MaxItems = 50;
             ShowImages = true;
+            MergeNews = true;
+            ActiveFeedIndex = -1;
+            RefreshSeconds = 0;
+            ViewMode = "List";
         }
 
         internal static WorldNewsSettings CreateDefault()
@@ -63,6 +71,10 @@ namespace WorldNews
                     }
                     settings.MaxItems = reader.GetValueAsInt(Section, "maxItems", settings.MaxItems);
                     settings.ShowImages = reader.GetValueAsBool(Section, "showImages", settings.ShowImages);
+                    settings.MergeNews = reader.GetValueAsBool(Section, "mergeNews", settings.MergeNews);
+                    settings.ActiveFeedIndex = reader.GetValueAsInt(Section, "activeFeed", settings.ActiveFeedIndex);
+                    settings.RefreshSeconds = reader.GetValueAsInt(Section, "refreshSeconds", settings.RefreshSeconds);
+                    settings.ViewMode = reader.GetValueAsString(Section, "viewMode", settings.ViewMode);
                 }
             }
             catch
@@ -90,6 +102,10 @@ namespace WorldNews
                 writer.SetValue(Section, "feeds", string.Join("\n", lines.ToArray()));
                 writer.SetValue(Section, "maxItems", MaxItems);
                 writer.SetValueAsBool(Section, "showImages", ShowImages);
+                writer.SetValueAsBool(Section, "mergeNews", MergeNews);
+                writer.SetValue(Section, "activeFeed", ActiveFeedIndex);
+                writer.SetValue(Section, "refreshSeconds", RefreshSeconds);
+                writer.SetValue(Section, "viewMode", ViewMode);
             }
         }
     }
