@@ -1,0 +1,61 @@
+{
+  "name": "WorldNews",
+  "id": "8b2d4e6f-1a3c-4d5e-9f70-2b4c6d8e0a13",
+  "version": [2, 0, 1, 0],
+  "author": "Backdrop project",
+  "homepage": "https://github.com/gheitmann/WorldNews",
+  "forum_page": "https://github.com/gheitmann/WorldNews",
+  "description": "RSS, RDF and Atom news reader with feeds, merging, views and OPML.",
+  "release_date": "2026-12-07T00:00:00",
+  "files": [
+    {
+      "local": "dist/WorldNews.dll",
+      "dest": "%Plugins%\\Windows\\WorldNews.dll"
+    },
+    {
+      "local": "Skins/Backdrop/WorldNews.xml",
+      "dest": "%Skin%\\Backdrop\\WorldNews.xml"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldNews.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldNews.xml"
+    },
+    {
+      "local": "Skins/Titan/WorldNews.xml",
+      "dest": "%Skin%\\Titan\\WorldNews.xml"
+    },
+    {
+      "local": "Skins/Apollo/WorldNews.xml",
+      "dest": "%Skin%\\Apollo\\WorldNews.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldNews.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldNews.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2025/WorldNews.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\WorldNews.xml"
+    },
+    {
+      "local": "Skins/Generic/WorldNews.xml",
+      "dest": "%Skin%\\[DEFAULT]\\WorldNews.xml",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Generic/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\[DEFAULT]\\Media\\WorldNews_panel.png",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Generic/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\[DEFAULT]\\Media\\WorldNews_focus.png",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    }
+  ]
+}

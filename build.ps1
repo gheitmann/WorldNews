@@ -26,6 +26,7 @@ $dll = Join-Path $Output "WorldNews.dll"
         (Join-Path $source "WorldNewsWindow.cs") `
     (Join-Path $source "WorldNewsSettings.cs") `
     (Join-Path $source "NewsLoader.cs") `
+    (Join-Path $source "NewsTickerBuilder.cs") `
     (Join-Path $source "WorldNewsSetupForm.cs") `
     (Join-Path $source "Properties\AssemblyInfo.cs")
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed." }
@@ -43,7 +44,7 @@ Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE")
 Copy-Item (Join-Path $source "*.cs") (Join-Path $stage "Source")
 Copy-Item (Join-Path $source "Properties\AssemblyInfo.cs") (Join-Path $stage "Source")
 
-$version = "2.0.0"
+$version = "2.0.1"
 $zip = Join-Path $Output "WorldNews-$version-AnyCPU.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
@@ -52,4 +53,10 @@ $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 Write-Host "Built $dll"
 Write-Host "Packaged $zip"
 Write-Host "SHA256: $hash"
+
+$mpe1 = Join-Path $Output "WorldNews-$version.mpe1"
+python (Join-Path $root "tools\build_mpe1.py") --config (Join-Path $root "packaging\mpe1.json") --output $mpe1
+if ($LASTEXITCODE -ne 0) { throw "MPE1 build failed." }
+python (Join-Path $root "tools\verify_mpe1.py") $mpe1
+if ($LASTEXITCODE -ne 0) { throw "MPE1 verification failed." }
 

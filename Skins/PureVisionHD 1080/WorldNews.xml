@@ -225,6 +225,20 @@
     </control>
 
     <control>
+      <description>news ticker</description>
+      <type>fadelabel</type>
+      <id>0</id>
+      <posX>80</posX>
+      <posY>935</posY>
+      <width>1760</width>
+      <height>40</height>
+      <font>font10</font>
+      <textcolor>ffd8963c</textcolor>
+      <align>left</align>
+      <label>#WorldNews.NewsTicker</label>
+      <visible>!string.equals(#WorldNews.NewsTicker, )</visible>
+    </control>
+    <control>
       <description>footer</description>
       <type>label</type>
       <id>7</id>

@@ -117,6 +117,7 @@ namespace WorldNews
                     string feedWord = feeds.Count == 1 ? T(" Feed", " feed") : T(" Feeds", " feeds");
                     Set("Status", items.Count + T(" Schlagzeilen aus ", " headlines from ") + feeds.Count + feedWord);
                 }
+                Set("NewsTicker", NewsTickerBuilder.Build(items, "   |   ", 2000));
 
                 if (items.Count > 0)
                 {
@@ -147,6 +148,7 @@ namespace WorldNews
             catch (Exception error)
             {
                 Set("Status", T("Feeds konnten nicht geladen werden: ", "Could not load feeds: ") + error.Message);
+                Set("NewsTicker", string.Empty);
                 ClearItemProperties();
             }
             finally

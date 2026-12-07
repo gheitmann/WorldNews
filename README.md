@@ -13,6 +13,7 @@ keep working.
 - **Feed metadata:** title, description, image and last update.
 - **News list** with title, source and date/time.
 - **Item view** with title, description, image, link, date/time and age.
+- **RSS ticker property** `#WorldNews.NewsTicker` with all loaded headlines.
 - **Images** on/off via `INFO`.
 - **OPML import and export.**
 - **View modes:** List, Compact, Images (published as a property for skins).
@@ -82,6 +83,7 @@ Additional properties provided by this rebuild:
 #WorldNews.MergeNews
 #WorldNews.ViewMode
 #WorldNews.Status
+#WorldNews.NewsTicker
 #WorldNews.TranslationFeed
 #WorldNews.TranslationMerge
 #WorldNews.TranslationView

@@ -37,6 +37,10 @@ always win. All included layouts use only `font10`, `font11`, `font12`,
 The listcontrol uses `Label` for the headline, `Label2` for the feed name and
 `Label3` for the date/time.
 
+`#WorldNews.NewsTicker` contains all loaded headlines joined with `   |   `,
+truncated to 2000 characters. The bundled skins place it in a `fadelabel` above
+the footer. A skin can bind any `fadelabel` or `label` to it for an RSS ticker.
+
 ## Properties
 
 Feed metadata:
@@ -75,6 +79,7 @@ State and extras:
 #WorldNews.MergeNews
 #WorldNews.ViewMode
 #WorldNews.Status
+#WorldNews.NewsTicker
 #WorldNews.TranslationFeed
 #WorldNews.TranslationMerge
 #WorldNews.TranslationView
