@@ -1,12 +1,12 @@
 {
   "name": "WorldNews",
   "id": "8b2d4e6f-1a3c-4d5e-9f70-2b4c6d8e0a13",
-  "version": [2, 0, 1, 0],
+  "version": [2, 0, 2, 0],
   "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldNews",
   "forum_page": "https://github.com/gheitmann/WorldNews",
   "description": "RSS, RDF and Atom news reader with feeds, merging, views and OPML.",
-  "release_date": "2026-12-07T00:00:00",
+  "release_date": "2026-12-08T00:00:00",
   "files": [
     {
       "local": "dist/WorldNews.dll",

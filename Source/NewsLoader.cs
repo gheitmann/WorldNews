@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -54,8 +55,8 @@ namespace WorldNews
             {
                 try
                 {
-                    string xml = client.DownloadString(feed.Url);
-                    XDocument document = XDocument.Parse(xml);
+                    byte[] data = client.DownloadData(feed.Url);
+                    XDocument document = ParseXml(data);
                     UpdateFeedMetadata(feed, document);
                     List<NewsItem> parsed = ParseDocument(document, feed);
                     items.AddRange(parsed);
@@ -76,6 +77,17 @@ namespace WorldNews
                 items.RemoveRange(maxItems, items.Count - maxItems);
             }
             return items;
+        }
+
+        internal static XDocument ParseXml(byte[] data)
+        {
+            // Let the XML parser honor the BOM and the encoding declaration.
+            // WebClient.DownloadString decoded some feeds with the wrong
+            // codepage, which broke German umlauts in titles.
+            using (MemoryStream stream = new MemoryStream(data))
+            {
+                return XDocument.Load(stream, LoadOptions.PreserveWhitespace);
+            }
         }
 
         private static void UpdateFeedMetadata(NewsFeed feed, XDocument document)
