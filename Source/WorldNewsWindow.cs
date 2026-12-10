@@ -19,6 +19,8 @@ namespace WorldNews
         private int selectedIndex;
         private bool german;
         private System.Windows.Forms.Timer refreshTimer;
+        private volatile bool loading;
+        private bool destroyed;
 
         public WorldNewsWindow()
         {
@@ -39,6 +41,8 @@ namespace WorldNews
         protected override void OnPageLoad()
         {
             base.OnPageLoad();
+            destroyed = false;
+            loading = false;
             settings = WorldNewsSettings.Load();
             german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
             SetTranslations();
@@ -55,6 +59,7 @@ namespace WorldNews
 
         protected override void OnPageDestroy(int newWindowId)
         {
+            destroyed = true;
             if (refreshTimer != null)
             {
                 refreshTimer.Stop();
@@ -69,92 +74,140 @@ namespace WorldNews
             base.OnPageDestroy(newWindowId);
         }
 
+        private void EnsureLoader()
+        {
+            if (loader == null)
+            {
+                loader = new NewsLoader();
+            }
+        }
+
         private void LoadNews(bool preserveSelection)
         {
+            if (loading)
+            {
+                return;
+            }
+            loading = true;
+
             string previousLink = null;
             if (preserveSelection && items != null && selectedIndex >= 0 && selectedIndex < items.Count)
             {
                 previousLink = items[selectedIndex].Link;
             }
 
-            if (loader != null)
-            {
-                loader.Dispose();
-            }
-            loader = new NewsLoader();
-            items = new List<NewsItem>();
-
+            WorldNewsSettings activeSettings = settings;
             List<NewsFeed> feeds = new List<NewsFeed>();
-            if (settings.MergeNews || settings.ActiveFeedIndex < 0 || settings.ActiveFeedIndex >= settings.Feeds.Count)
+            if (activeSettings.MergeNews || activeSettings.ActiveFeedIndex < 0 ||
+                activeSettings.ActiveFeedIndex >= activeSettings.Feeds.Count)
             {
-                feeds.AddRange(settings.Feeds);
+                feeds.AddRange(activeSettings.Feeds);
             }
             else
             {
-                feeds.Add(settings.Feeds[settings.ActiveFeedIndex]);
+                feeds.Add(activeSettings.Feeds[activeSettings.ActiveFeedIndex]);
             }
 
-            GUIWaitCursor.Show();
-            try
-            {
-                List<string> errors;
-                items = loader.Load(feeds, settings.MaxItems, out errors);
-                FillList();
-                ApplyFeedProperties();
-                Set("Count", items.Count.ToString(CultureInfo.InvariantCulture));
-                Set("FeedCount", settings.Feeds.Count.ToString(CultureInfo.InvariantCulture));
-                Set("MergeNews", settings.MergeNews ? "true" : "false");
-                Set("ViewMode", settings.ViewMode);
-                Set("ActiveFeed", settings.ActiveFeedIndex < 0 || settings.ActiveFeedIndex >= settings.Feeds.Count
-                    ? T("Alle Feeds", "All feeds")
-                    : settings.Feeds[settings.ActiveFeedIndex].Name);
-                if (errors.Count > 0)
-                {
-                    Set("Status", errors.Count + T(" Feed-Fehler: ", " feed error(s): ") + errors[0]);
-                }
-                else
-                {
-                    string feedWord = feeds.Count == 1 ? T(" Feed", " feed") : T(" Feeds", " feeds");
-                    Set("Status", items.Count + T(" Schlagzeilen aus ", " headlines from ") + feeds.Count + feedWord);
-                }
-                Set("NewsTicker", NewsTickerBuilder.Build(items, "   |   ", 2000));
+            // Feeds are fetched on a worker thread. Loading them on the UI thread
+            // froze MediaPortal for the duration of a slow or dead feed host.
+            Set("Status", T("Lade Feeds...", "Loading feeds..."));
+            NewsLoadResult pending = new NewsLoadResult();
+            pending.PreviousLink = previousLink;
 
-                if (items.Count > 0)
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                List<string> errors = new List<string>();
+                try
                 {
-                    int index = 0;
-                    if (previousLink != null)
+                    using (NewsLoader worker = new NewsLoader())
                     {
-                        for (int i = 0; i < items.Count; i++)
+                        pending.Items = worker.Load(feeds, activeSettings.MaxItems, out errors);
+                    }
+                }
+                catch (Exception error)
+                {
+                    errors.Add(error.Message);
+                    pending.Items = new List<NewsItem>();
+                }
+                pending.Errors = errors;
+                try
+                {
+                    GUIWindowManager.SendThreadCallback(OnNewsLoaded, 0, 0, pending);
+                }
+                catch
+                {
+                    loading = false;
+                }
+            });
+        }
+
+        private sealed class NewsLoadResult
+        {
+            internal List<NewsItem> Items;
+            internal List<string> Errors;
+            internal string PreviousLink;
+        }
+
+        private int OnNewsLoaded(int param1, int param2, object data)
+        {
+            NewsLoadResult result = data as NewsLoadResult;
+            loading = false;
+            if (destroyed || result == null)
+            {
+                return 0;
+            }
+
+            items = result.Items ?? new List<NewsItem>();
+            List<string> errors = result.Errors ?? new List<string>();
+            MediaPortal.GUI.Library.Log.Info("WorldNews: loaded " + items.Count + " item(s), " +
+                errors.Count + " error(s), merge=" + settings.MergeNews + ", activeFeed=" + settings.ActiveFeedIndex);
+            FillList();
+            ApplyFeedProperties();
+            Set("Count", items.Count.ToString(CultureInfo.InvariantCulture));
+            Set("FeedCount", settings.Feeds.Count.ToString(CultureInfo.InvariantCulture));
+            Set("MergeNews", settings.MergeNews ? "true" : "false");
+            Set("ViewMode", settings.ViewMode);
+            Set("ActiveFeed", settings.ActiveFeedIndex < 0 || settings.ActiveFeedIndex >= settings.Feeds.Count
+                ? T("Alle Feeds", "All feeds")
+                : settings.Feeds[settings.ActiveFeedIndex].Name);
+            if (errors.Count > 0)
+            {
+                Set("Status", errors.Count + T(" Feed-Fehler: ", " feed error(s): ") + errors[0]);
+            }
+            else
+            {
+                string feedWord = settings.Feeds.Count == 1 ? T(" Feed", " feed") : T(" Feeds", " feeds");
+                Set("Status", items.Count + T(" Schlagzeilen aus ", " headlines from ") +
+                    (settings.MergeNews ? settings.Feeds.Count : 1) + feedWord);
+            }
+            Set("NewsTicker", NewsTickerBuilder.Build(items, "   |   ", 2000));
+
+            if (items.Count > 0)
+            {
+                int index = 0;
+                if (result.PreviousLink != null)
+                {
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        if (items[i].Link == result.PreviousLink)
                         {
-                            if (items[i].Link == previousLink)
-                            {
-                                index = i;
-                                break;
-                            }
+                            index = i;
+                            break;
                         }
                     }
-                    selectedIndex = index;
-                    if (newsList != null)
-                    {
-                        newsList.SelectedListItemIndex = index;
-                    }
-                    DisplayItem(index);
                 }
-                else
+                selectedIndex = index;
+                if (newsList != null)
                 {
-                    ClearItemProperties();
+                    newsList.SelectedListItemIndex = index;
                 }
+                DisplayItem(index);
             }
-            catch (Exception error)
+            else
             {
-                Set("Status", T("Feeds konnten nicht geladen werden: ", "Could not load feeds: ") + error.Message);
-                Set("NewsTicker", string.Empty);
                 ClearItemProperties();
             }
-            finally
-            {
-                GUIWaitCursor.Hide();
-            }
+            return 0;
         }
 
         private void FillList()
@@ -221,6 +274,7 @@ namespace WorldNews
             {
                 try
                 {
+                    EnsureLoader();
                     Set("NewsItemImage", loader.DownloadImage(item.ImageUrl));
                 }
                 catch
@@ -247,6 +301,7 @@ namespace WorldNews
                 {
                     try
                     {
+                        EnsureLoader();
                         Set("NewsImage", loader.DownloadImage(feed.ImageUrl));
                     }
                     catch

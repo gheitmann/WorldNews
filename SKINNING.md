@@ -97,3 +97,11 @@ State and extras:
 
 The included layout uses `black.png` as background and does not depend on
 skin-specific WorldNews media.
+
+## Loading behaviour
+
+Feeds are fetched in the background. On open the window shows
+`#WorldNews.Status` = `Lade Feeds...` / `Loading feeds...`; the news list,
+`#WorldNews.NewsItem*` and `#WorldNews.NewsTicker` fill in when the download
+finishes. A refresh triggered by `REC` or the refresh timer keeps the previous
+list visible until new data arrives, so labels never blank out.

@@ -1,0 +1,22 @@
+# Changelog
+
+## 2.1.0 – 2026-12-10
+
+### Fixed
+
+- Feeds are downloaded on a worker thread and published back to the UI thread
+  with `GUIWindowManager.SendThreadCallback`. Previously the whole client froze
+  while a feed host was slow or unreachable.
+- HTTP requests now time out after 15 seconds instead of waiting for the
+  operating system TCP timeout.
+- GIF and Deflate compressed feeds are decoded automatically.
+
+### Added
+
+- Log line `WorldNews: loaded N item(s), X error(s), merge=..., activeFeed=...`
+  for support requests.
+
+### Changed
+
+- The window opens immediately and shows `Lade Feeds...` / `Loading feeds...`
+  until the first result arrives; a refresh keeps the previous list visible.

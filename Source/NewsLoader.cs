@@ -38,12 +38,45 @@ namespace WorldNews
 
     internal sealed class NewsLoader : IDisposable
     {
+        private const int RequestTimeoutMilliseconds = 15000;
+
         private readonly WebClient client;
 
         internal NewsLoader()
         {
-            client = new WebClient();
-            client.Headers.Add("user-agent", "WorldNews-MediaPortal/1.0 (+https://github.com/gheitmann/WorldNews)");
+            client = new TimeoutWebClient(RequestTimeoutMilliseconds);
+            client.Headers.Add("user-agent", "WorldNews-MediaPortal/2.0 (+https://github.com/gheitmann/WorldNews)");
+        }
+
+        /// <summary>
+        /// WebClient without a request timeout can block for the operating system
+        /// TCP timeout when a feed host stalls, which used to freeze the whole UI.
+        /// </summary>
+        private sealed class TimeoutWebClient : WebClient
+        {
+            private readonly int timeout;
+
+            internal TimeoutWebClient(int timeoutMilliseconds)
+            {
+                timeout = timeoutMilliseconds;
+            }
+
+            protected override WebRequest GetWebRequest(Uri address)
+            {
+                WebRequest request = base.GetWebRequest(address);
+                if (request != null)
+                {
+                    request.Timeout = timeout;
+                    HttpWebRequest http = request as HttpWebRequest;
+                    if (http != null)
+                    {
+                        http.ReadWriteTimeout = timeout;
+                        http.AllowAutoRedirect = true;
+                        http.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                    }
+                }
+                return request;
+            }
         }
 
         internal List<NewsItem> Load(List<NewsFeed> feeds, int maxItems, out List<string> errors)
