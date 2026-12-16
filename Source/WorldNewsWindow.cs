@@ -4,9 +4,11 @@ using System.Globalization;
 using System.Text;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
+using MediaPortal.Configuration;
 
 namespace WorldNews
 {
+    [PluginIcons("WorldNews.PluginIcon.png", "WorldNews.PluginIconDisabled.png")]
     public class WorldNewsWindow : GUIWindow, ISetupForm
     {
         private const int WindowId = 7979;

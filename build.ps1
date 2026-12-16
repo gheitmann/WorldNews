@@ -23,6 +23,8 @@ $dll = Join-Path $Output "WorldNews.dll"
     "/reference:$core" "/reference:$utils" "/reference:$commonUtils" "/reference:$dialogs" `
     /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll `
     /reference:System.Windows.Forms.dll /reference:System.Xml.dll /reference:System.Xml.Linq.dll `
+    "/resource:$root\Resources\PluginIcon.png,WorldNews.PluginIcon.png" `
+    "/resource:$root\Resources\PluginIconDisabled.png,WorldNews.PluginIconDisabled.png" `
         (Join-Path $source "WorldNewsWindow.cs") `
     (Join-Path $source "WorldNewsSettings.cs") `
     (Join-Path $source "NewsLoader.cs") `
@@ -44,7 +46,7 @@ Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE")
 Copy-Item (Join-Path $source "*.cs") (Join-Path $stage "Source")
 Copy-Item (Join-Path $source "Properties\AssemblyInfo.cs") (Join-Path $stage "Source")
 
-$version = "2.1.1"
+$version = "2.1.2"
 $zip = Join-Path $Output "WorldNews-$version-AnyCPU.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
