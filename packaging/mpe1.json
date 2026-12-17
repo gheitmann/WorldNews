@@ -22,10 +22,6 @@
       "dest": "%Skin%\\Backdrop\\WorldNews.xml"
     },
     {
-      "local": "Skins/DefaultWideHD/WorldNews.xml",
-      "dest": "%Skin%\\DefaultWideHD\\WorldNews.xml"
-    },
-    {
       "local": "Skins/Titan/WorldNews.xml",
       "dest": "%Skin%\\Titan\\WorldNews.xml"
     },
@@ -34,32 +30,24 @@
       "dest": "%Skin%\\Apollo\\WorldNews.xml"
     },
     {
-      "local": "Skins/PureVisionHD 1080/WorldNews.xml",
-      "dest": "%Skin%\\PureVisionHD 1080\\WorldNews.xml"
-    },
-    {
-      "local": "Skins/PureVisionHD 1080 XMAS 2025/WorldNews.xml",
-      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\WorldNews.xml"
-    },
-    {
       "local": "Skins/Generic/WorldNews.xml",
       "dest": "%Skin%\\[DEFAULT]\\WorldNews.xml",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/Media/WorldNews_panel.png",
       "dest": "%Skin%\\[DEFAULT]\\Media\\WorldNews_panel.png",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/Media/WorldNews_focus.png",
       "dest": "%Skin%\\[DEFAULT]\\Media\\WorldNews_focus.png",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     }
   ]
