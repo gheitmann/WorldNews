@@ -73,27 +73,30 @@ namespace WorldNews
             {
                 feeds.Add(activeSettings.Feeds[activeSettings.ActiveFeedIndex]);
             }
+            bool localOnly = true;
+            foreach (NewsFeed feed in feeds)
+            {
+                if (feed == null || feed.Url == null ||
+                    !feed.Url.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+                {
+                    localOnly = false;
+                    break;
+                }
+            }
+            if (localOnly)
+            {
+                int localCount;
+                string localError;
+                string localTicker = LoadStartupTicker(feeds, activeSettings, out localCount, out localError);
+                GUIPropertyManager.SetProperty("#WorldNews.NewsTicker", localTicker ?? string.Empty);
+                Log.Info("WorldNews startup ticker: items={0} length={1} error={2}", localCount, localTicker == null ? 0 : localTicker.Length, localError);
+                return;
+            }
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
-                string ticker = string.Empty;
-                string startupError = string.Empty;
-                int startupCount = 0;
-                try
-                {
-                    using (NewsLoader worker = new NewsLoader())
-                    {
-                        List<string> errors;
-                        List<NewsItem> startupItems = worker.Load(feeds,
-                            Math.Min(10, Math.Max(1, activeSettings.MaxItems)), out errors);
-                        startupCount = startupItems.Count;
-                        startupError = errors == null ? string.Empty : string.Join("; ", errors.ToArray());
-                        ticker = NewsTickerBuilder.Build(startupItems, "   |   ", 2000);
-                    }
-                }
-                catch (Exception error)
-                {
-                    startupError = error.Message;
-                }
+                int startupCount;
+                string startupError;
+                string ticker = LoadStartupTicker(feeds, activeSettings, out startupCount, out startupError);
                 try
                 {
                     GUIWindowManager.SendThreadCallback(delegate(int p1, int p2, object data)
@@ -108,6 +111,31 @@ namespace WorldNews
                     Log.Error("WorldNews startup callback failed: {0}", error.Message);
                 }
             });
+        }
+
+        private static string LoadStartupTicker(List<NewsFeed> feeds, WorldNewsSettings activeSettings,
+            out int startupCount, out string startupError)
+        {
+            string ticker = string.Empty;
+            startupError = string.Empty;
+            startupCount = 0;
+            try
+            {
+                using (NewsLoader worker = new NewsLoader())
+                {
+                    List<string> errors;
+                    List<NewsItem> startupItems = worker.Load(feeds,
+                        Math.Min(10, Math.Max(1, activeSettings.MaxItems)), out errors);
+                    startupCount = startupItems.Count;
+                    startupError = errors == null ? string.Empty : string.Join("; ", errors.ToArray());
+                    ticker = NewsTickerBuilder.Build(startupItems, "   |   ", 2000);
+                }
+            }
+            catch (Exception error)
+            {
+                startupError = error.Message;
+            }
+            return ticker;
         }
 
         protected override void OnPageLoad()
