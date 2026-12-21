@@ -40,6 +40,8 @@ The listcontrol uses `Label` for the headline, `Label2` for the feed name and
 `#WorldNews.NewsTicker` contains all loaded headlines joined with `   |   `,
 truncated to 2000 characters. The bundled skins place it in a `fadelabel` above
 the footer. A skin can bind any `fadelabel` or `label` to it for an RSS ticker.
+The ticker is loaded once at plugin startup from the configured feeds, so it can
+also appear on Basic Home before the WorldNews window has been opened.
 
 ## Properties
 

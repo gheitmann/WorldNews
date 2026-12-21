@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$MediaPortalPath = "C:\Program Files\Team MediaPortal\MediaPortal",
     [string]$Output = "dist"
 )
@@ -46,7 +46,7 @@ Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE")
 Copy-Item (Join-Path $source "*.cs") (Join-Path $stage "Source")
 Copy-Item (Join-Path $source "Properties\AssemblyInfo.cs") (Join-Path $stage "Source")
 
-$version = "2.1.2"
+$version = "2.1.3"
 $zip = Join-Path $Output "WorldNews-$version-AnyCPU.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal

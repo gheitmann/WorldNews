@@ -13,7 +13,7 @@ keep working.
 - **Feed metadata:** title, description, image and last update.
 - **News list** with title, source and date/time.
 - **Item view** with title, description, image, link, date/time and age.
-- **RSS ticker property** `#WorldNews.NewsTicker` with all loaded headlines.
+- **RSS ticker property** `#WorldNews.NewsTicker` with all loaded headlines, initialized at startup from the configured feeds.
 - **Images** on/off via `INFO`.
 - **OPML import and export.**
 - **View modes:** List, Compact, Images (published as a property for skins).

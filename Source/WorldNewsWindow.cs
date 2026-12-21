@@ -37,7 +37,77 @@ namespace WorldNews
 
         public override bool Init()
         {
-            return Load(GUIGraphicsContext.Skin + @"\WorldNews.xml");
+            bool loaded = Load(GUIGraphicsContext.Skin + @"\WorldNews.xml");
+            settings = WorldNewsSettings.Load();
+            german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
+            ResetStartupProperties();
+            StartStartupTicker(settings);
+            return loaded;
+        }
+
+        private void ResetStartupProperties()
+        {
+            string[] names = { "Status", "Count", "FeedCount", "MergeNews", "ViewMode", "ActiveFeed", "NewsTicker",
+                "NewsItemText", "NewsItemDate", "NewsItemTime", "NewsItemAgo", "NewsItemLink", "NewsText", "NewsFrom",
+                "NewsLink", "NewsItemDescription", "NewsItemNumber", "NewsItemCount", "NewsItemImage", "NewsTitle",
+                "NewsDescription", "NewsDate", "NewsTime", "NewsImage", "NewsItemTitle", "NewsCopyright", "FooterText" };
+            foreach (string name in names)
+            {
+                Set(name, string.Empty);
+            }
+        }
+
+        private void StartStartupTicker(WorldNewsSettings activeSettings)
+        {
+            if (activeSettings == null || activeSettings.Feeds == null || activeSettings.Feeds.Count == 0)
+            {
+                return;
+            }
+            List<NewsFeed> feeds = new List<NewsFeed>();
+            if (activeSettings.MergeNews || activeSettings.ActiveFeedIndex < 0 ||
+                activeSettings.ActiveFeedIndex >= activeSettings.Feeds.Count)
+            {
+                feeds.AddRange(activeSettings.Feeds);
+            }
+            else
+            {
+                feeds.Add(activeSettings.Feeds[activeSettings.ActiveFeedIndex]);
+            }
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                string ticker = string.Empty;
+                string startupError = string.Empty;
+                int startupCount = 0;
+                try
+                {
+                    using (NewsLoader worker = new NewsLoader())
+                    {
+                        List<string> errors;
+                        List<NewsItem> startupItems = worker.Load(feeds,
+                            Math.Min(10, Math.Max(1, activeSettings.MaxItems)), out errors);
+                        startupCount = startupItems.Count;
+                        startupError = errors == null ? string.Empty : string.Join("; ", errors.ToArray());
+                        ticker = NewsTickerBuilder.Build(startupItems, "   |   ", 2000);
+                    }
+                }
+                catch (Exception error)
+                {
+                    startupError = error.Message;
+                }
+                try
+                {
+                    GUIWindowManager.SendThreadCallback(delegate(int p1, int p2, object data)
+                    {
+                        GUIPropertyManager.SetProperty("#WorldNews.NewsTicker", ticker ?? string.Empty);
+                        Log.Info("WorldNews startup ticker: items={0} length={1} error={2}", startupCount, ticker == null ? 0 : ticker.Length, startupError);
+                        return 0;
+                    }, 0, 0, null);
+                }
+                catch (Exception error)
+                {
+                    Log.Error("WorldNews startup callback failed: {0}", error.Message);
+                }
+            });
         }
 
         protected override void OnPageLoad()
