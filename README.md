@@ -1,5 +1,7 @@
 # WorldNews for MediaPortal 1.39
 
+Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
+
 A clean-room AnyCPU RSS, RDF and Atom news reader for MediaPortal 1. It
 supports multiple feeds, merged or per-feed views, images, OPML import/export
 and keeps the original `#WorldNews.*` properties, so existing WorldNews skins

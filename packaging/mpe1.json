@@ -4,14 +4,14 @@
   "version": [
     2,
     1,
-    4,
+    5,
     0
   ],
   "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldNews",
   "forum_page": "https://github.com/gheitmann/WorldNews",
   "description": "RSS, RDF and Atom news reader with feeds, merging, views and OPML.",
-  "release_date": "2026-12-16T00:00:00",
+  "release_date": "2026-12-23T00:00:00",
   "files": [
     {
       "local": "dist/WorldNews.dll",
@@ -48,6 +48,351 @@
       "dest": "%Skin%\\[DEFAULT]\\Media\\WorldNews_focus.png",
       "type": "GenericSkinFile",
       "param": "Backdrop,Titan,Apollo",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/WorldNews.xml",
+      "dest": "%Skin%\\aMPed\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\aMPed\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\aMPed\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Ares/WorldNews.xml",
+      "dest": "%Skin%\\Ares\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Ares/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Ares\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Ares/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Ares\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Athena/WorldNews.xml",
+      "dest": "%Skin%\\Athena\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Athena/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Athena\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Athena/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Athena\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/WorldNews.xml",
+      "dest": "%Skin%\\Avallanche\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Avallanche\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Avallanche\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/WorldNews.xml",
+      "dest": "%Skin%\\Avalon\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Avalon\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Avalon\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/WorldNews.xml",
+      "dest": "%Skin%\\Black & White 1080\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Black & White 1080\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Black & White 1080\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/WorldNews.xml",
+      "dest": "%Skin%\\Black Glass\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Black Glass\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Black Glass\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/CLR/WorldNews.xml",
+      "dest": "%Skin%\\CLR\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/CLR/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\CLR\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/CLR/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\CLR\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldNews.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldNews.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\DefaultWideHD\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\DefaultWideHD\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/WorldNews.xml",
+      "dest": "%Skin%\\Fidelity 1.4\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Fidelity 1.4\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Fidelity 1.4\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Frames/WorldNews.xml",
+      "dest": "%Skin%\\Frames\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Frames/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Frames\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Frames/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Frames\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/WorldNews.xml",
+      "dest": "%Skin%\\LCARS\\WorldNews.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\LCARS\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\LCARS\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Maya/WorldNews.xml",
+      "dest": "%Skin%\\Maya\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Maya/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Maya\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Maya/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Maya\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/WorldNews.xml",
+      "dest": "%Skin%\\MayaHD\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\MayaHD\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\MayaHD\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/WorldNews.xml",
+      "dest": "%Skin%\\mustayaluca\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\mustayaluca\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\mustayaluca\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/WorldNews.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\WorldNews.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldNews.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldNews.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\PureVisionHD 1080\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\PureVisionHD 1080\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/WorldNews.xml",
+      "dest": "%Skin%\\Reflex\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Reflex\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Reflex\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/WorldNews.xml",
+      "dest": "%Skin%\\StreamedMP\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\StreamedMP\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\StreamedMP\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/WorldNews.xml",
+      "dest": "%Skin%\\TITANIUS\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\TITANIUS\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\TITANIUS\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xface/WorldNews.xml",
+      "dest": "%Skin%\\Xface\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xface/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Xface\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xface/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Xface\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/WorldNews.xml",
+      "dest": "%Skin%\\XFactor\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\XFactor\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\XFactor\\Media\\WorldNews_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/WorldNews.xml",
+      "dest": "%Skin%\\Xtreme\\WorldNews.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/Media/WorldNews_focus.png",
+      "dest": "%Skin%\\Xtreme\\Media\\WorldNews_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/Media/WorldNews_panel.png",
+      "dest": "%Skin%\\Xtreme\\Media\\WorldNews_panel.png",
       "update": "NeverOverwrite"
     }
   ]
