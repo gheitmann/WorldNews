@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.6 - 2026-12-25
+
+- The package ships only `Plugins\Windows\WorldNews.dll`; all `%Skin%` entries
+  were removed because the maintained skins own the `WorldNews.xml` layout.
+
 ## 2.1.5 - 2026-12-23
 
 - Added per-skin layouts for all 26 selectable MediaPortal 1.39 skins and protected stock skin-local HTPC/plugin files.

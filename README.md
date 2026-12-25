@@ -1,7 +1,5 @@
 # WorldNews for MediaPortal 1.39
 
-Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
-
 A clean-room AnyCPU RSS, RDF and Atom news reader for MediaPortal 1. It
 supports multiple feeds, merged or per-feed views, images, OPML import/export
 and keeps the original `#WorldNews.*` properties, so existing WorldNews skins
@@ -37,8 +35,9 @@ installation.
 1. Close MediaPortal.
 2. Copy `Plugins\Windows\WorldNews.dll` to
    `<MediaPortal>\plugins\windows\WorldNews.dll`.
-3. Copy the matching `Skins\<skin>\WorldNews.xml` to
-   `<MediaPortal>\skin\<skin>\WorldNews.xml`.
+3. Use a skin that provides `WorldNews.xml` (Titan, DefaultWideHD and the
+   other maintained MediaPortal 1.39 skins do; third-party skins can add their
+   own layout using the control contract in `SKINNING.md`).
 4. Enable **World News** in the MediaPortal plugins list and open it from the
    home or plugins menu.
 5. Open `MENU` and add feeds or import an OPML file.
@@ -100,6 +99,14 @@ Additional properties provided by this rebuild:
 ```
 
 Requires Windows, .NET Framework 4.x and MediaPortal 1.39.
+
+The build writes `dist\WorldNews-2.1.6-AnyCPU.zip` and
+`dist\WorldNews-2.1.6.mpe1` plus SHA256 files.
+
+## Version
+
+- Package: `2.1.6` (the package ships only `Plugins\Windows\WorldNews.dll`,
+  no `%Skin%` files; the window layouts are maintained in the skin projects)
 
 ## Scope
 

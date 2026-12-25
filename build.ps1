@@ -36,17 +36,15 @@ if ($LASTEXITCODE -ne 0) { throw "Compilation failed." }
 $stage = Join-Path $Output "package"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path (Join-Path $stage "Plugins\Windows") -Force | Out-Null
-New-Item -ItemType Directory -Path (Join-Path $stage "Skins") -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $stage "Source") -Force | Out-Null
 Copy-Item $dll (Join-Path $stage "Plugins\Windows\WorldNews.dll")
-Copy-Item (Join-Path $root "Skins\*") (Join-Path $stage "Skins") -Recurse -Force
 Copy-Item (Join-Path $root "README.md") (Join-Path $stage "README.md")
 Copy-Item (Join-Path $root "SKINNING.md") (Join-Path $stage "SKINNING.md")
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE")
 Copy-Item (Join-Path $source "*.cs") (Join-Path $stage "Source")
 Copy-Item (Join-Path $source "Properties\AssemblyInfo.cs") (Join-Path $stage "Source")
 
-$version = "2.1.5"
+$version = "2.1.6"
 $zip = Join-Path $Output "WorldNews-$version-AnyCPU.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal

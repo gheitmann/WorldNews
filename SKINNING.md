@@ -7,14 +7,12 @@ WorldNews uses one window:
 The plugin publishes all data as `#WorldNews.*` properties, so a skin only has
 to place a listcontrol, labels, images and the action buttons.
 
-## Installation strategy
+## Layouts
 
-The MPE1 installs polished files for Backdrop, Titan and Apollo, per-skin
-layouts for all 26 selectable MediaPortal 1.39 skins (scaled from the generic
-layout to the skin reference resolution), and a generic fallback via
-`GenericSkinFile` into every other installed skin. Stock files on DefaultWideHD,
-LCARS, PureVisionHD 1080 and PureVisionHD 1080 XMAS 2026 are protected with
-`NeverOverwrite`; aMPed imports `aMPed.settings.xml`.
+The WorldNews window layout is maintained by the skin projects, not by this
+plugin repository or its packages. Titan, DefaultWideHD and the other
+maintained MediaPortal 1.39 skins ship `WorldNews.xml`; third-party skins can
+add their own layout using the control contract above.
 
 
 ## Controls – WorldNews.xml (7979)
@@ -87,14 +85,12 @@ State and extras:
 
 ## Customising
 
-1. Copy `Skins\Generic\WorldNews.xml` into your skin folder as
-   `WorldNews.xml`.
+1. Copy the `WorldNews.xml` of a maintained skin into your skin folder.
 2. Adjust positions, fonts and textures.
 3. Keep the control IDs and types unchanged.
 4. Do not change the window ID.
 
-The included layout uses `black.png` as background and does not depend on
-skin-specific WorldNews media.
+The maintained layouts do not depend on skin-specific WorldNews media.
 
 ## Loading behaviour
 
