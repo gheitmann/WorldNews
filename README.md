@@ -100,12 +100,12 @@ Additional properties provided by this rebuild:
 
 Requires Windows, .NET Framework 4.x and MediaPortal 1.39.
 
-The build writes `dist\WorldNews-2.1.6-AnyCPU.zip` and
-`dist\WorldNews-2.1.6.mpe1` plus SHA256 files.
+The build writes `dist\WorldNews-2.1.7-AnyCPU.zip` and
+`dist\WorldNews-2.1.7.mpe1` plus SHA256 files.
 
 ## Version
 
-- Package: `2.1.6` (the package ships only `Plugins\Windows\WorldNews.dll`,
+- Package: `2.1.7` (the package ships only `Plugins\Windows\WorldNews.dll`,
   no `%Skin%` files; the window layouts are maintained in the skin projects)
 
 ## Scope

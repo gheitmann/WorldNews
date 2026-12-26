@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.7 - 2026-12-26
+
+- Window control id 50 is resolved explicitly: the plugin now uses the
+  `listcontrol` with id 50 and hides the additional multi-view controls
+  (`facadeview`, `thumbnailpanel`, `filmstrip`) that stock skin files declare
+  under the same id. Fixes the `GUIFacadeControl cannot be converted to
+  GUIListControl` load error on Apollo, Ares, Avalon, DefaultWideHD and Titan.
+
 ## 2.1.6 - 2026-12-25
 
 - The package ships only `Plugins\Windows\WorldNews.dll`; all `%Skin%` entries

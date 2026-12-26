@@ -13,7 +13,13 @@ namespace WorldNews
     {
         private const int WindowId = 7979;
 
-        [SkinControl(50)] protected GUIListControl newsList = null;
+        private const int NewsListControlId = 50;
+
+        // Skin contract: control id 50 is the news list. Stock multi-view skin
+        // files (Apollo, Titan, Ares, Avalon, DefaultWideHD, ...) declare a
+        // facadeview with the same id first and the listcontrol after it, so the
+        // list control is resolved explicitly instead of via [SkinControl].
+        private GUIListControl newsList = null;
 
         private WorldNewsSettings settings;
         private NewsLoader loader;
@@ -43,6 +49,45 @@ namespace WorldNews
             ResetStartupProperties();
             StartStartupTicker(settings);
             return loaded;
+        }
+
+        protected override void OnWindowLoaded()
+        {
+            base.OnWindowLoaded();
+            newsList = null;
+            List<GUIControl> otherViews = new List<GUIControl>();
+            foreach (GUIControl control in Children)
+            {
+                if (control == null || control.GetID != NewsListControlId)
+                {
+                    continue;
+                }
+                GUIListControl list = control as GUIListControl;
+                if (list != null && newsList == null)
+                {
+                    newsList = list;
+                    continue;
+                }
+                otherViews.Add(control);
+            }
+            // Multi-view layouts stack facadeview/thumbnailpanel/filmstrip on the
+            // same id; only the list view is populated by this plugin.
+            if (newsList != null)
+            {
+                foreach (GUIControl control in otherViews)
+                {
+                    control.Visible = false;
+                }
+            }
+        }
+
+        public override GUIControl GetControl(int iControlId)
+        {
+            if (iControlId == NewsListControlId && newsList != null)
+            {
+                return newsList;
+            }
+            return base.GetControl(iControlId);
         }
 
         private void ResetStartupProperties()
