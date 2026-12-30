@@ -59,20 +59,7 @@ namespace WorldNews
             base.OnWindowLoaded();
             newsList = null;
             List<GUIControl> otherViews = new List<GUIControl>();
-            foreach (GUIControl control in Children)
-            {
-                if (control == null || control.GetID != NewsListControlId)
-                {
-                    continue;
-                }
-                GUIListControl list = control as GUIListControl;
-                if (list != null && newsList == null)
-                {
-                    newsList = list;
-                    continue;
-                }
-                otherViews.Add(control);
-            }
+            CollectNewsViews(Children, otherViews);
             // Multi-view layouts stack facadeview/thumbnailpanel/filmstrip on the
             // same id; only the list view is populated by this plugin.
             if (newsList != null)
@@ -81,6 +68,63 @@ namespace WorldNews
                 {
                     control.Visible = false;
                 }
+            }
+        }
+
+        private void CollectNewsViews(GUIControlCollection controls, List<GUIControl> otherViews)
+        {
+            if (controls == null)
+            {
+                return;
+            }
+            foreach (GUIControl control in controls)
+            {
+                CollectNewsView(control, otherViews);
+            }
+        }
+
+        private void CollectNewsView(GUIControl control, List<GUIControl> otherViews)
+        {
+            if (control == null)
+            {
+                return;
+            }
+            GUIFacadeControl facade = control as GUIFacadeControl;
+            if (facade != null)
+            {
+                GUIListControl facadeList = facade.ListLayout;
+                if (facadeList != null && facadeList.GetID == NewsListControlId && newsList == null)
+                {
+                    newsList = facadeList;
+                }
+                else if (control.GetID == NewsListControlId)
+                {
+                    otherViews.Add(control);
+                }
+                return;
+            }
+            GUIGroup group = control as GUIGroup;
+            if (group != null)
+            {
+                CollectNewsViews(group.Children, otherViews);
+                return;
+            }
+            GUIListControl list = control as GUIListControl;
+            if (list != null && control.GetID == NewsListControlId)
+            {
+                if (newsList == null)
+                {
+                    newsList = list;
+                }
+                else
+                {
+                    otherViews.Add(control);
+                }
+                return;
+            }
+            if (control.GetID == NewsListControlId)
+            {
+                otherViews.Add(control);
             }
         }
 
