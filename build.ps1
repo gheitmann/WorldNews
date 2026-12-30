@@ -5,6 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not [System.IO.Path]::IsPathRooted($Output)) { $Output = Join-Path $root $Output }
 $source = Join-Path $root "Source"
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { throw "C# compiler not found: $csc" }
