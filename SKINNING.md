@@ -31,9 +31,10 @@ add their own layout using the control contract above.
 The listcontrol uses `Label` for the headline, `Label2` for the feed name and
 `Label3` for the date/time.
 
-`#WorldNews.NewsTicker` contains all loaded headlines joined with `   |   `,
-truncated to 2000 characters. The bundled skins place it in a `fadelabel` above
-the footer. A skin can bind any `fadelabel` or `label` to it for an RSS ticker.
+`#WorldNews.NewsTicker` contains loaded headlines joined with `   |   `,
+truncated to 2000 characters. Skin projects place it in a `fadelabel` above the
+footer in their maintained `WorldNews.xml` layouts. A skin can bind any
+`fadelabel` or `label` to it for an RSS ticker.
 The ticker is loaded once at plugin startup from the configured feeds, so it can
 also appear on Basic Home before the WorldNews window has been opened.
 
@@ -98,4 +99,5 @@ Feeds are fetched in the background. On open the window shows
 `#WorldNews.Status` = `Lade Feeds...` / `Loading feeds...`; the news list,
 `#WorldNews.NewsItem*` and `#WorldNews.NewsTicker` fill in when the download
 finishes. A refresh triggered by `REC` or the refresh timer keeps the previous
-list visible until new data arrives, so labels never blank out.
+list visible until new data arrives when at least one feed succeeds; if every
+feed fails, the list is cleared and the labels blank out.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -100,16 +101,56 @@ namespace WorldNews
                 }
             }
 
-            items.Sort(delegate(NewsItem left, NewsItem right)
+            return MergeNews(items, maxItems);
+        }
+
+        /// <summary>
+        /// Deduplicates syndicated articles by link (or title when no link is
+        /// available) and sorts newest first with a deterministic tie-break.
+        /// </summary>
+        internal static List<NewsItem> MergeNews(List<NewsItem> items, int maxItems)
+        {
+            List<NewsItem> unique = new List<NewsItem>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (items != null)
             {
-                return right.Published.CompareTo(left.Published);
+                foreach (NewsItem item in items)
+                {
+                    if (item == null)
+                    {
+                        continue;
+                    }
+                    string key = string.IsNullOrEmpty(item.Link) ? item.Title ?? string.Empty : item.Link;
+                    if (string.IsNullOrEmpty(key) || !seen.Add(key))
+                    {
+                        continue;
+                    }
+                    unique.Add(item);
+                }
+            }
+
+            unique.Sort(delegate(NewsItem left, NewsItem right)
+            {
+                int byDate = right.Published.CompareTo(left.Published);
+                if (byDate != 0)
+                {
+                    return byDate;
+                }
+                int byLink = string.Compare(left.Link ?? string.Empty, right.Link ?? string.Empty,
+                    StringComparison.Ordinal);
+                if (byLink != 0)
+                {
+                    return byLink;
+                }
+                return string.Compare(left.Title ?? string.Empty, right.Title ?? string.Empty,
+                    StringComparison.Ordinal);
             });
 
-            if (items.Count > maxItems)
+            if (maxItems >= 0 && unique.Count > maxItems)
             {
-                items.RemoveRange(maxItems, items.Count - maxItems);
+                unique.RemoveRange(maxItems, unique.Count - maxItems);
             }
-            return items;
+            return unique;
         }
 
         internal static XDocument ParseXml(byte[] data)
@@ -209,9 +250,18 @@ namespace WorldNews
                 string link = Value(entry, "link");
                 if (string.IsNullOrEmpty(link))
                 {
+                    // Atom feeds often declare self/enclosure links before the
+                    // alternate article link; prefer rel="alternate".
                     XElement linkElement = entry.Elements()
                         .FirstOrDefault(element => element.Name.LocalName == "link" &&
+                                                  IsAlternateLink(element) &&
                                                   element.Attribute("href") != null);
+                    if (linkElement == null)
+                    {
+                        linkElement = entry.Elements()
+                            .FirstOrDefault(element => element.Name.LocalName == "link" &&
+                                                      element.Attribute("href") != null);
+                    }
                     if (linkElement != null)
                     {
                         link = (string)linkElement.Attribute("href");
@@ -243,11 +293,7 @@ namespace WorldNews
                     publishedText = Value(entry, "date");
                 }
 
-                DateTime published;
-                if (!DateTime.TryParse(publishedText, out published))
-                {
-                    published = DateTime.MinValue;
-                }
+                DateTime published = ParsePublishedDate(publishedText);
 
                 result.Add(new NewsItem
                 {
@@ -260,6 +306,35 @@ namespace WorldNews
                 });
             }
             return result;
+        }
+
+        private static bool IsAlternateLink(XElement element)
+        {
+            XAttribute rel = element.Attribute("rel");
+            return rel == null || rel.Value.Equals("alternate", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static DateTime ParsePublishedDate(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return DateTime.MinValue;
+            }
+            DateTime parsed;
+            if (DateTime.TryParse(text, CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out parsed))
+            {
+                // Sort and display in local time so "time ago" stays consistent
+                // while feeds from different time zones compare as instants.
+                return parsed.Kind == DateTimeKind.Utc ? parsed.ToLocalTime() : parsed;
+            }
+            DateTimeOffset offset;
+            if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal, out offset))
+            {
+                return offset.LocalDateTime;
+            }
+            return DateTime.MinValue;
         }
 
         private static string FindImage(XElement entry, string description)
