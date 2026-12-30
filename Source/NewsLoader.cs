@@ -134,10 +134,15 @@ namespace WorldNews
                 {
                     return;
                 }
-                string title = Value(root, "title");
-                if (!string.IsNullOrEmpty(title))
+                // The feed name is configured by the user in settings; only fall
+                // back to the feed title when no name was configured.
+                if (string.IsNullOrEmpty(feed.Name))
                 {
-                    feed.Name = CleanText(title);
+                    string title = Value(root, "title");
+                    if (!string.IsNullOrEmpty(title))
+                    {
+                        feed.Name = CleanText(title);
+                    }
                 }
                 string description = Value(root, "description");
                 if (string.IsNullOrEmpty(description))

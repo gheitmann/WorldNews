@@ -29,6 +29,9 @@ namespace WorldNews
         private System.Windows.Forms.Timer refreshTimer;
         private volatile bool loading;
         private bool destroyed;
+        // Incremented whenever the window publishes its own ticker so a late
+        // startup-ticker callback cannot overwrite the loaded news list ticker.
+        private int tickerGeneration;
 
         public WorldNewsWindow()
         {
@@ -118,25 +121,9 @@ namespace WorldNews
             {
                 feeds.Add(activeSettings.Feeds[activeSettings.ActiveFeedIndex]);
             }
-            bool localOnly = true;
-            foreach (NewsFeed feed in feeds)
-            {
-                if (feed == null || feed.Url == null ||
-                    !feed.Url.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
-                {
-                    localOnly = false;
-                    break;
-                }
-            }
-            if (localOnly)
-            {
-                int localCount;
-                string localError;
-                string localTicker = LoadStartupTicker(feeds, activeSettings, out localCount, out localError);
-                GUIPropertyManager.SetProperty("#WorldNews.NewsTicker", localTicker ?? string.Empty);
-                Log.Info("WorldNews startup ticker: items={0} length={1} error={2}", localCount, localTicker == null ? 0 : localTicker.Length, localError);
-                return;
-            }
+            // Local file: feeds are loaded on a worker thread as well: file://
+            // UNC shares can block a synchronous open on MPMain.
+            int startupGeneration = System.Threading.Thread.VolatileRead(ref tickerGeneration);
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 int startupCount;
@@ -144,8 +131,14 @@ namespace WorldNews
                 string ticker = LoadStartupTicker(feeds, activeSettings, out startupCount, out startupError);
                 try
                 {
-                    GUIWindowManager.SendThreadCallback(delegate(int p1, int p2, object data)
+                    GUIWindowManager.SendThreadCallbackAndWait(delegate(int p1, int p2, object data)
                     {
+                        // A window load may have published the full ticker while
+                        // this startup snapshot was still being fetched.
+                        if (destroyed || startupGeneration != System.Threading.Thread.VolatileRead(ref tickerGeneration))
+                        {
+                            return 0;
+                        }
                         GUIPropertyManager.SetProperty("#WorldNews.NewsTicker", ticker ?? string.Empty);
                         Log.Info("WorldNews startup ticker: items={0} length={1} error={2}", startupCount, ticker == null ? 0 : ticker.Length, startupError);
                         return 0;
@@ -325,6 +318,8 @@ namespace WorldNews
                 Set("Status", items.Count + T(" Schlagzeilen aus ", " headlines from ") +
                     (settings.MergeNews ? settings.Feeds.Count : 1) + feedWord);
             }
+            // Publish the window ticker and invalidate any older startup ticker.
+            System.Threading.Interlocked.Increment(ref tickerGeneration);
             Set("NewsTicker", NewsTickerBuilder.Build(items, "   |   ", 2000));
 
             if (items.Count > 0)
