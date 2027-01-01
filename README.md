@@ -1,5 +1,13 @@
 # WorldNews for MediaPortal 1.39
 
+## Original project
+
+- Original repository: https://www.team-mediaportal.com/extensions/plugins/news-a-info/world-news
+- Original author(s): Micropolis
+- Licence: No licence information was published in the original extension listing; the MediaPortal 1.39 port is released under GNU GPL v3 (see LICENSE).
+- This repository is an unofficial MediaPortal 1.39 port maintained by the
+  Mediaportal-Plugin-Team. All credit for the original work remains with its authors.
+
 A clean-room AnyCPU RSS, RDF and Atom news reader for MediaPortal 1. It
 supports multiple feeds, merged or per-feed views, images, OPML import/export
 and keeps the original `#WorldNews.*` properties, so existing WorldNews skins
